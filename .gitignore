@@ -1,0 +1,16 @@
+node_modules
+.next
+.env
+*.tsbuildinfo
+next-env.d.ts
+__pycache__
+.DS_Store
+.env.*
+!.env.example
+
+# Không công khai: thông tin cá nhân, học liệu gốc và đáp án
+reports/
+*.zip
+*.db
+*.dump
+tools/answers/*.txt

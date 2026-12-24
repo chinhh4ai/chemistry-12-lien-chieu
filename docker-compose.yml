@@ -1,0 +1,52 @@
+name: chemistry-12
+
+services:
+  db:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-chemistry}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Chép .env.example thành .env rồi đặt POSTGRES_PASSWORD}
+    volumes:
+      - db_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U postgres -d $$POSTGRES_DB"]
+      interval: 3s
+      timeout: 3s
+      retries: 30
+
+  # Chạy một lần mỗi khi khởi động: migration + nạp inital.db (bỏ qua nếu đã nạp)
+  setup:
+    build: { context: ., target: setup }
+    image: chemistry-12-setup
+    depends_on:
+      db: { condition: service_healthy }
+    environment:
+      MIGRATION_DATABASE_URL: postgres://postgres:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB:-chemistry}
+      DATABASE_URL: postgres://chem_app:${APP_DB_PASSWORD:?Đặt APP_DB_PASSWORD trong .env}@db:5432/${POSTGRES_DB:-chemistry}
+      DEMO_MODE: ${DEMO_MODE:-false}
+      INITIAL_DB: /data/inital.db
+    volumes:
+      - ./inital.db:/data/inital.db:ro
+
+  web:
+    build: { context: ., target: web }
+    image: chemistry-12-web
+    restart: unless-stopped
+    depends_on:
+      setup: { condition: service_completed_successfully }
+    ports:
+      - "${APP_PORT:-3080}:3000"
+    environment:
+      DATABASE_URL: postgres://chem_app:${APP_DB_PASSWORD}@db:5432/${POSTGRES_DB:-chemistry}
+      APP_URL: ${APP_URL:-http://localhost:3080}
+      TEST_LOGIN_USER: ${TEST_LOGIN_USER:-}
+      TEST_LOGIN_PASSWORD: ${TEST_LOGIN_PASSWORD:-}
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+      CHAT_DAILY_LIMIT: ${CHAT_DAILY_LIMIT:-40}
+      GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
+      GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET:-}
+      DEMO_MODE: ${DEMO_MODE:-false}
+
+volumes:
+  db_data:

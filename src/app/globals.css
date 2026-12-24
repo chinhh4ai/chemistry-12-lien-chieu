@@ -1,0 +1,59 @@
+@import "tailwindcss";
+
+/* Màu lấy từ phòng thí nghiệm: xanh dung dịch CuSO4 làm chủ đạo, hồng phenolphthalein cho việc cần chú ý. */
+@theme {
+  --font-sans: "Be Vietnam Pro", system-ui, sans-serif;
+  --color-ink: #10273d;
+  --color-mute: #56697b;
+  --color-line: #d5dfe8;
+  --color-paper: #f4f7fa;
+  --color-night: #0b2341;
+  --color-cu: #0b62b0;
+  --color-cu-deep: #083f73;
+  --color-cu-soft: #e1eefa;
+  --color-phph: #c41e63;
+  --color-phph-soft: #fde8f0;
+  --color-ok: #14724d;
+  --color-ok-soft: #dff3ea;
+  --color-warn: #8a5200;
+  --color-warn-soft: #fdf0d9;
+}
+
+@layer base {
+  html { color-scheme: light; }
+  body { @apply bg-paper font-sans text-[15px] leading-relaxed text-ink antialiased; }
+  h1 { @apply text-[1.75rem] font-bold leading-tight tracking-tight text-balance; }
+  h2 { @apply text-lg font-semibold leading-snug; }
+  h3 { @apply font-semibold; }
+  sub, sup { font-size: 0.72em; line-height: 0; }
+  :focus-visible { outline: 3px solid var(--color-cu); outline-offset: 2px; }
+  button, summary, select, [type="checkbox"], [type="radio"] { cursor: pointer; }
+  button:disabled { cursor: not-allowed; }
+}
+
+@layer components {
+  .panel { @apply rounded-xl border border-line bg-white p-5; }
+  a.panel { @apply transition-colors; }
+  .btn { @apply inline-flex min-h-10 items-center justify-center gap-2 rounded-lg border border-line bg-white px-4 py-2 text-sm font-semibold whitespace-nowrap text-ink transition-colors hover:border-cu hover:text-cu disabled:opacity-50; }
+  .btn-main { @apply border-cu bg-cu text-white hover:border-cu-deep hover:bg-cu-deep hover:text-white; }
+  .btn-danger { @apply text-phph hover:border-phph hover:bg-phph-soft hover:text-phph; }
+  .btn-sm { @apply min-h-8 px-3 py-1 text-[13px]; }
+  .field { @apply block min-h-[42px] w-full rounded-lg border border-[#a9bac9] bg-white px-3 py-2 text-ink placeholder:text-[#71818f] focus:border-cu disabled:bg-paper disabled:text-mute; }
+  select.field { @apply pr-8; }
+  .label { @apply mb-1 block text-sm font-semibold; }
+  .hint { @apply text-[13px] text-mute; }
+  .table-wrap { @apply overflow-x-auto rounded-xl border border-line bg-white; }
+  .table-wrap table { @apply w-full text-left text-sm; }
+  .table-wrap th { @apply border-b border-line bg-paper px-4 py-2.5 text-[13px] font-semibold whitespace-nowrap text-mute; }
+  .table-wrap td { @apply border-b border-line px-4 py-3 align-middle; }
+  .table-wrap tr:last-child td { @apply border-b-0; }
+  .table-wrap tbody tr:hover { background: #f9fbfd; }
+  .num { @apply text-right tabular-nums; }
+}
+
+@media print {
+  .no-print { display: none !important; }
+  body { background: white; font-size: 12pt; }
+  .q-print { break-inside: avoid; }
+}
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
